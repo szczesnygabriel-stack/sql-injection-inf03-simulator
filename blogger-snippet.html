@@ -1,0 +1,995 @@
+<style>
+.netsec-sql-wrap{background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  border-radius:14px;padding:22px 18px 28px;max-width:980px;margin:0 auto;line-height:1.55}
+.netsec-sql-wrap *{box-sizing:border-box}
+.netsec-sql-wrap h1{font-size:clamp(1.3rem,4.2vw,1.9rem);margin:0 0 8px;line-height:1.2;letter-spacing:-.01em;color:#e6edf3}
+.netsec-sql-wrap h1 b{color:#58a6ff}
+.netsec-sql-wrap h2{font-size:1.02rem;margin:0 0 12px;color:#e6edf3}
+.netsec-sql-wrap h3{font-size:.82rem;margin:16px 0 8px;color:#8b949e;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.netsec-sql-wrap h3:first-child{margin-top:0}
+.netsec-sql-lead{margin:0 0 18px;color:#8b949e;max-width:68ch;font-size:.95rem}
+
+.netsec-sql-tabs{display:flex;gap:8px;border-bottom:1px solid #30363d;flex-wrap:wrap;margin-bottom:0}
+.netsec-sql-tab{flex:1;min-width:190px;background:transparent;color:#8b949e;border:none;border-bottom:2px solid transparent;
+  padding:11px 8px;cursor:pointer;font:700 .88rem inherit;min-height:42px}
+.netsec-sql-tab[aria-selected="true"]{color:#e6edf3;border-color:#58a6ff}
+.netsec-sql-tab:hover{color:#e6edf3}
+.netsec-sql-panel{background:#161b22;border:1px solid #30363d;border-top:none;border-radius:0 0 10px 10px;padding:18px}
+
+.netsec-sql-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-top:12px}
+.netsec-sql-card:first-of-type{margin-top:0}
+
+.netsec-sql-tablewrap{overflow-x:auto;border:1px solid #30363d;border-radius:8px;margin-top:8px}
+.netsec-sql-table{border-collapse:collapse;width:100%;min-width:360px;font-size:.82rem}
+.netsec-sql-table th,.netsec-sql-table td{padding:7px 10px;border-bottom:1px solid #30363d;text-align:left;white-space:nowrap}
+.netsec-sql-table th{background:#0d1117;color:#8b949e;font-weight:600;font-size:.74rem;text-transform:uppercase}
+.netsec-sql-table tr:last-child td{border-bottom:none}
+
+.netsec-sql-taskgrid{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.netsec-sql-taskbtn{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;cursor:pointer;
+  font:700 .8rem inherit;padding:9px 13px;min-height:40px}
+.netsec-sql-taskbtn:hover{border-color:#58a6ff}
+.netsec-sql-taskbtn[aria-pressed="true"]{background:#58a6ff;color:#0d1117;border-color:#58a6ff}
+.netsec-sql-randbtn{background:transparent;color:#58a6ff;border:1px solid #30363d;border-radius:8px;cursor:pointer;
+  font:700 .8rem inherit;padding:9px 13px;min-height:40px}
+.netsec-sql-randbtn:hover{border-color:#58a6ff}
+
+.netsec-sql-taskdesc{font-size:.92rem;color:#e6edf3;margin-top:10px;background:#0d1117;border:1px solid #30363d;
+  border-left:3px solid #58a6ff;border-radius:6px;padding:12px 14px}
+
+.netsec-sql-textarea{width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;
+  padding:11px 12px;font:600 .88rem ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;min-height:86px;
+  resize:vertical;margin-top:8px}
+.netsec-sql-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.netsec-sql-btn{background:#58a6ff;color:#0d1117;border:1px solid #58a6ff;border-radius:8px;cursor:pointer;
+  font:700 .85rem inherit;padding:10px 16px;min-height:42px}
+.netsec-sql-btn:hover{filter:brightness(1.1)}
+.netsec-sql-btn.netsec-sql-ghost{background:transparent;color:#e6edf3;border-color:#30363d}
+.netsec-sql-btn.netsec-sql-ghost:hover{border-color:#8b949e}
+
+.netsec-sql-verdict{margin-top:12px;padding:11px 14px;border-radius:8px;font-size:.88rem;display:none}
+.netsec-sql-verdict.netsec-sql-show{display:block}
+.netsec-sql-verdict.netsec-sql-ok{background:rgba(63,185,80,.1);border-left:3px solid #3fb950;color:#9ee6ab}
+.netsec-sql-verdict.netsec-sql-bad{background:rgba(248,81,73,.1);border-left:3px solid #f85149;color:#ffb3ae}
+.netsec-sql-hint{margin-top:8px;font-size:.84rem;color:#8b949e;background:#0d1117;border:1px solid #30363d;
+  border-radius:6px;padding:10px 12px}
+
+.netsec-sql-pre{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:12px;
+  font:600 .8rem/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;overflow-x:auto;
+  white-space:pre-wrap;word-break:break-word;margin-top:10px}
+.netsec-sql-pre b{color:#f85149}
+
+.netsec-sql-seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.netsec-sql-seg label{flex:1;min-width:230px;position:relative}
+.netsec-sql-seg input{position:absolute;opacity:0;pointer-events:none}
+.netsec-sql-seg span{display:block;text-align:center;background:#0d1117;border:1px solid #30363d;border-radius:8px;
+  padding:10px;cursor:pointer;font:700 .82rem inherit;min-height:42px}
+.netsec-sql-seg input:checked+span{background:#f85149;color:#0d1117;border-color:#f85149}
+.netsec-sql-seg input:checked+span.netsec-sql-secure-on{background:#3fb950;border-color:#3fb950}
+
+.netsec-sql-field{display:block;margin-top:10px}
+.netsec-sql-field label{display:block;font-size:.8rem;color:#8b949e;margin-bottom:5px}
+.netsec-sql-input{width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;
+  padding:10px 12px;font:600 .88rem ui-monospace,SFMono-Regular,Consolas,monospace;min-height:42px}
+.netsec-sql-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.netsec-sql-chip{background:#0d1117;color:#f85149;border:1px solid #30363d;border-radius:999px;cursor:pointer;
+  font:600 .74rem ui-monospace,monospace;padding:6px 11px}
+.netsec-sql-chip:hover{border-color:#f85149}
+
+.netsec-sql-footer-cards{margin-top:22px;display:grid;gap:14px}
+.netsec-sql-promo{background:#161b22;border:1px solid #30363d;border-left:4px solid #3fb950;border-radius:10px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.netsec-sql-promo.netsec-sql-promo-blue{border-left-color:#58a6ff}
+.netsec-sql-promo b{font-size:.98rem}
+.netsec-sql-promo p{margin:0;font-size:.86rem;color:#8b949e}
+.netsec-sql-promo a{display:inline-block;margin-top:4px;background:#3fb950;color:#0d1117;font-weight:700;
+  text-decoration:none;padding:9px 16px;border-radius:7px;font-size:.84rem;width:fit-content}
+.netsec-sql-promo.netsec-sql-promo-blue a{background:#58a6ff}
+.netsec-sql-promo small{color:#6e7681;font-size:.74rem}
+
+@media (max-width:620px){
+  .netsec-sql-tab{min-width:140px;font-size:.78rem}
+  .netsec-sql-seg label{min-width:100%}
+}
+</style>
+
+<div class="netsec-sql-wrap">
+  <h1><b>SQL</b>Lab: Symulator Baz Danych &amp; Audytor SQL Injection</h1>
+  <p class="netsec-sql-lead">Ćwicz zapytania SQL na przykładowej bazie szkolnej jak na egzaminie INF.03, a potem zobacz na żywo, jak działa atak SQL Injection i dlaczego Prepared Statements go blokują.</p>
+
+  <div class="netsec-sql-tabs" role="tablist" aria-label="Tryby pracy">
+    <button class="netsec-sql-tab" role="tab" id="netsec-sql-tab-exam" aria-selected="true" type="button">Trener egzaminacyjny INF.03</button>
+    <button class="netsec-sql-tab" role="tab" id="netsec-sql-tab-inj" aria-selected="false" type="button">Laboratorium SQL Injection</button>
+  </div>
+
+  <section class="netsec-sql-panel" id="netsec-sql-p-exam">
+    <h2>Trener egzaminacyjny INF.03</h2>
+
+    <h3>Podgląd tabel bazy danych</h3>
+    <div id="netsec-sql-dbpreview"></div>
+
+    <h3>Wybierz zadanie</h3>
+    <div class="netsec-sql-taskgrid" id="netsec-sql-taskgrid"></div>
+    <div class="netsec-sql-btnrow">
+      <button class="netsec-sql-randbtn" id="netsec-sql-randtask" type="button">Losuj zadanie</button>
+    </div>
+
+    <div class="netsec-sql-taskdesc" id="netsec-sql-taskdesc"></div>
+
+    <label class="netsec-sql-field">
+      <label>Twoje zapytanie SQL</label>
+      <textarea class="netsec-sql-textarea" id="netsec-sql-query" spellcheck="false"></textarea>
+    </label>
+    <div class="netsec-sql-btnrow">
+      <button class="netsec-sql-btn" id="netsec-sql-check" type="button">Sprawdź zapytanie</button>
+      <button class="netsec-sql-btn netsec-sql-ghost" id="netsec-sql-hintbtn" type="button">Pokaż podpowiedź</button>
+    </div>
+
+    <div class="netsec-sql-verdict" id="netsec-sql-verdict"></div>
+    <div class="netsec-sql-hint" id="netsec-sql-hintbox" style="display:none"></div>
+
+    <h3>Wynik Twojego zapytania</h3>
+    <div id="netsec-sql-resultbox"></div>
+  </section>
+
+  <section class="netsec-sql-panel" id="netsec-sql-p-inj" hidden>
+    <h2>Laboratorium SQL Injection (Atak vs Obrona)</h2>
+
+    <div class="netsec-sql-seg" role="radiogroup" aria-label="Tryb kodu serwera">
+      <label><input type="radio" name="netsec-sql-mode" value="vuln" checked><span>Kod podatny (string concatenation)</span></label>
+      <label><input type="radio" name="netsec-sql-mode" value="secure"><span class="netsec-sql-secure-on">Kod bezpieczny (Prepared Statements / PDO)</span></label>
+    </div>
+
+    <div class="netsec-sql-card">
+      <h3 style="margin-top:0">Symulator logowania</h3>
+      <p style="margin:0 0 6px;color:#8b949e;font-size:.84rem">Konta testowe: <b style="color:#e6edf3">admin / admin123</b> oraz <b style="color:#e6edf3">jkowalski / haslo1</b>.</p>
+      <label class="netsec-sql-field">
+        <label>Login</label>
+        <input type="text" class="netsec-sql-input" id="netsec-sql-login-user" value="admin" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="netsec-sql-field">
+        <label>Hasło</label>
+        <input type="text" class="netsec-sql-input" id="netsec-sql-login-pass" value="" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="netsec-sql-chips">
+        <button class="netsec-sql-chip" data-payload="' OR '1'='1' -- " type="button">' OR '1'='1' -- </button>
+        <button class="netsec-sql-chip" data-payload="' OR 1=1 -- " type="button">' OR 1=1 -- </button>
+        <button class="netsec-sql-chip" data-payload="admin' -- " type="button">admin' -- </button>
+      </div>
+      <div class="netsec-sql-btnrow">
+        <button class="netsec-sql-btn" id="netsec-sql-login-btn" type="button">Zaloguj</button>
+        <button class="netsec-sql-btn netsec-sql-ghost" id="netsec-sql-login-clear" type="button">Wyczyść</button>
+      </div>
+      <div class="netsec-sql-verdict" id="netsec-sql-login-verdict"></div>
+      <pre class="netsec-sql-pre" id="netsec-sql-login-query"></pre>
+    </div>
+
+    <div class="netsec-sql-card">
+      <h3 style="margin-top:0">Symulator wyszukiwarki sprzętu</h3>
+      <p style="margin:0 0 6px;color:#8b949e;font-size:.84rem">Spróbuj wpisać np. "Router" (zwykłe wyszukiwanie) albo payload poniżej (symulacja ataku).</p>
+      <label class="netsec-sql-field">
+        <label>Szukaj sprzętu</label>
+        <input type="text" class="netsec-sql-input" id="netsec-sql-search-input" value="Router" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="netsec-sql-chips">
+        <button class="netsec-sql-chip" data-payload="xyz' OR '1'='1" type="button">xyz' OR '1'='1</button>
+      </div>
+      <div class="netsec-sql-btnrow">
+        <button class="netsec-sql-btn" id="netsec-sql-search-btn" type="button">Szukaj</button>
+      </div>
+      <pre class="netsec-sql-pre" id="netsec-sql-search-query"></pre>
+      <div id="netsec-sql-search-results"></div>
+    </div>
+  </section>
+
+  <div class="netsec-sql-footer-cards">
+    <div class="netsec-sql-promo">
+      <b>Pogłęb wiedzę z cyberbezpieczeństwa i OSINT</b>
+      <p>Autorskie e-booki PDF o cyberbezpieczeństwie, OSINT i przygotowaniu do egzaminów zawodowych — konkretna wiedza bez lania wody.</p>
+      <a href="https://naffy.io/gabriel-szczesny" target="_blank" rel="noopener">Sprawdź e-booki</a>
+    </div>
+    <div class="netsec-sql-promo netsec-sql-promo-blue">
+      <b>Pendrive 64 GB do kopii zapasowych i laboratorium</b>
+      <p>Szybki, niezawodny nośnik idealny do trzymania kopii baz danych i przenośnego środowiska testowego.</p>
+      <a href="https://leadstar.pl/c?pid=113490&did=142147&ha=4100952791&ptcdid=6&toolid=142147&r=2046" target="_blank" rel="noopener sponsored">Sprawdź pendrive</a>
+      <small>(link afiliacyjny)</small>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var byId = function(id){ return document.getElementById(id); };
+
+  /* =========================================================
+     BAZA DANYCH (schemat + dane demonstracyjne)
+     ========================================================= */
+  var DB_SCHEMA = {
+    uczniowie: ['id', 'imie', 'nazwisko', 'klasa', 'srednia_ocen'],
+    sprzet: ['id', 'nazwa', 'kategoria', 'ilosc', 'cena'],
+    zamowienia: ['id', 'id_ucznia', 'id_sprzetu', 'ilosc', 'data_zamowienia']
+  };
+  var DB_DATA = {
+    uczniowie: [
+      { id: 1, imie: 'Jan', nazwisko: 'Kowalski', klasa: '3TI', srednia_ocen: 4.2 },
+      { id: 2, imie: 'Anna', nazwisko: 'Nowak', klasa: '3TI', srednia_ocen: 5.0 },
+      { id: 3, imie: 'Piotr', nazwisko: 'Wisniewski', klasa: '2TI', srednia_ocen: 3.6 },
+      { id: 4, imie: 'Maria', nazwisko: 'Wojcik', klasa: '2TI', srednia_ocen: 4.8 },
+      { id: 5, imie: 'Tomasz', nazwisko: 'Kaminski', klasa: '3TI', srednia_ocen: 3.9 }
+    ],
+    sprzet: [
+      { id: 1, nazwa: 'Laptop Dell', kategoria: 'Komputery', ilosc: 15, cena: 3200.00 },
+      { id: 2, nazwa: 'Monitor LG 24 cali', kategoria: 'Monitory', ilosc: 20, cena: 650.00 },
+      { id: 3, nazwa: 'Switch Cisco 2960', kategoria: 'Sieciowe', ilosc: 5, cena: 1200.00 },
+      { id: 4, nazwa: 'Drukarka HP', kategoria: 'Peryferia', ilosc: 8, cena: 899.00 },
+      { id: 5, nazwa: 'Router MikroTik', kategoria: 'Sieciowe', ilosc: 10, cena: 450.00 }
+    ],
+    zamowienia: [
+      { id: 1, id_ucznia: 1, id_sprzetu: 1, ilosc: 2, data_zamowienia: '2026-01-10' },
+      { id: 2, id_ucznia: 2, id_sprzetu: 3, ilosc: 1, data_zamowienia: '2026-01-12' },
+      { id: 3, id_ucznia: 1, id_sprzetu: 4, ilosc: 1, data_zamowienia: '2026-01-15' },
+      { id: 4, id_ucznia: 3, id_sprzetu: 2, ilosc: 3, data_zamowienia: '2026-01-20' },
+      { id: 5, id_ucznia: 4, id_sprzetu: 5, ilosc: 2, data_zamowienia: '2026-01-22' },
+      { id: 6, id_ucznia: 2, id_sprzetu: 1, ilosc: 1, data_zamowienia: '2026-02-01' }
+    ]
+  };
+
+  function tableData(name){ return DB_DATA[name] || DB_DATA[name.toLowerCase()]; }
+  function tableSchema(name){ return DB_SCHEMA[name] || DB_SCHEMA[name.toLowerCase()]; }
+
+  /* =========================================================
+     TOKENIZER
+     ========================================================= */
+  function tokenize(sql){
+    var tokens = [];
+    var i = 0;
+    var n = sql.length;
+    function isDigit(ch){ return ch >= '0' && ch <= '9'; }
+    function isIdentStart(ch){ return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_'; }
+    function isIdentChar(ch){ return isIdentStart(ch) || isDigit(ch) || ch === '.'; }
+    while (i < n){
+      var ch = sql.charAt(i);
+      if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r'){ i++; continue; }
+      if (ch === "'" || ch === '"'){
+        var quote = ch, j = i + 1, buf = '';
+        while (j < n && sql.charAt(j) !== quote){ buf += sql.charAt(j); j++; }
+        tokens.push({ type: 'STRING', value: buf });
+        i = j + 1; continue;
+      }
+      if (isDigit(ch)){
+        var j2 = i, buf2 = '';
+        while (j2 < n && (isDigit(sql.charAt(j2)) || sql.charAt(j2) === '.')){ buf2 += sql.charAt(j2); j2++; }
+        tokens.push({ type: 'NUMBER', value: parseFloat(buf2) });
+        i = j2; continue;
+      }
+      if (isIdentStart(ch)){
+        var j3 = i, buf3 = '';
+        while (j3 < n && isIdentChar(sql.charAt(j3))){ buf3 += sql.charAt(j3); j3++; }
+        tokens.push({ type: 'IDENT', value: buf3 });
+        i = j3; continue;
+      }
+      if (ch === '<' || ch === '>' || ch === '!' || ch === '='){
+        var twoChar = sql.slice(i, i + 2);
+        if (twoChar === '<=' || twoChar === '>=' || twoChar === '<>' || twoChar === '!='){
+          tokens.push({ type: 'OP', value: twoChar }); i += 2; continue;
+        }
+        tokens.push({ type: 'OP', value: ch }); i++; continue;
+      }
+      if (ch === '(' || ch === ')' || ch === ',' || ch === '*' || ch === ';'){
+        tokens.push({ type: 'PUNCT', value: ch }); i++; continue;
+      }
+      throw new Error('Nierozpoznany znak w zapytaniu: "' + ch + '"');
+    }
+    return tokens;
+  }
+
+  /* =========================================================
+     PARSER
+     ========================================================= */
+  function parseStatement(tokens){
+    var pos = 0;
+    function peek(){ return tokens[pos]; }
+    function next(){ if (pos >= tokens.length) throw new Error('Nieoczekiwany koniec zapytania.'); return tokens[pos++]; }
+    function isKeyword(tok, word){ return !!tok && tok.type === 'IDENT' && tok.value.toUpperCase() === word; }
+    function expectKeyword(word){ var t = next(); if (!isKeyword(t, word)) throw new Error('Oczekiwano słowa kluczowego ' + word + ', znaleziono "' + t.value + '".'); }
+    function expectPunct(ch){ var t = next(); if (!t || t.type !== 'PUNCT' || t.value !== ch) throw new Error('Oczekiwano znaku "' + ch + '".'); }
+    function expectOpEquals(){ var t = next(); if (!t || t.type !== 'OP' || t.value !== '=') throw new Error('Oczekiwano znaku "=".'); }
+
+    function parseSelectList(){
+      var columns = [];
+      while (true){
+        var t = peek();
+        var aggFns = ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX'];
+        if (t && t.type === 'IDENT' && aggFns.indexOf(t.value.toUpperCase()) !== -1 && tokens[pos + 1] && tokens[pos + 1].type === 'PUNCT' && tokens[pos + 1].value === '('){
+          var aggName = t.value.toUpperCase();
+          next(); next();
+          var ref;
+          if (peek() && peek().type === 'PUNCT' && peek().value === '*'){ ref = '*'; next(); }
+          else { var colT = next(); ref = colT.value; }
+          expectPunct(')');
+          columns.push({ agg: aggName, ref: ref });
+        } else if (t && t.type === 'PUNCT' && t.value === '*'){
+          next(); columns.push({ agg: null, ref: '*' });
+        } else {
+          var colTok = next();
+          if (colTok.type !== 'IDENT') throw new Error('Oczekiwano nazwy kolumny w liście SELECT.');
+          columns.push({ agg: null, ref: colTok.value });
+        }
+        if (isKeyword(peek(), 'AS')){ next(); next(); }
+        if (peek() && peek().type === 'PUNCT' && peek().value === ','){ next(); continue; }
+        break;
+      }
+      return columns;
+    }
+
+    function parseFromAndJoins(){
+      expectKeyword('FROM');
+      var fromTable = next().value;
+      var joins = [];
+      while (isKeyword(peek(), 'JOIN')){
+        next();
+        var joinTable = next().value;
+        expectKeyword('ON');
+        var leftRef = next().value;
+        expectOpEquals();
+        var rightRef = next().value;
+        joins.push({ table: joinTable, left: leftRef, right: rightRef });
+      }
+      return { from: fromTable, joins: joins };
+    }
+
+    function parseTerm(){
+      var leftTok = next();
+      if (leftTok.type !== 'IDENT') throw new Error('Oczekiwano nazwy kolumny w warunku.');
+      var opTok = next();
+      if (opTok.type !== 'OP') throw new Error('Oczekiwano operatora porównania (=, >, <, >=, <=, <>).');
+      var rightTok = next();
+      return { left: leftTok.value, op: opTok.value, right: rightTok.value, rightIsString: rightTok.type === 'STRING' };
+    }
+    function parseCondition(){
+      var terms = [parseTerm()];
+      var joiners = [];
+      while (isKeyword(peek(), 'AND') || isKeyword(peek(), 'OR')){
+        joiners.push(next().value.toUpperCase());
+        terms.push(parseTerm());
+      }
+      return { terms: terms, joiners: joiners };
+    }
+
+    function finish(ast){
+      if (peek() && peek().type === 'PUNCT' && peek().value === ';') next();
+      if (pos < tokens.length) throw new Error('Nieoczekiwane dane na końcu zapytania: "' + peek().value + '".');
+      return ast;
+    }
+
+    var first = peek();
+    if (isKeyword(first, 'SELECT')){
+      next();
+      var columns = parseSelectList();
+      var fj = parseFromAndJoins();
+      var where = null;
+      if (isKeyword(peek(), 'WHERE')){ next(); where = parseCondition(); }
+      var groupBy = null;
+      if (isKeyword(peek(), 'GROUP')){ next(); expectKeyword('BY'); groupBy = next().value; }
+      var orderBy = null;
+      if (isKeyword(peek(), 'ORDER')){
+        next(); expectKeyword('BY');
+        var ocol = next().value;
+        var dir = 'ASC';
+        if (isKeyword(peek(), 'ASC') || isKeyword(peek(), 'DESC')) dir = next().value.toUpperCase();
+        orderBy = { col: ocol, dir: dir };
+      }
+      return finish({ type: 'select', columns: columns, from: fj.from, joins: fj.joins, where: where, groupBy: groupBy, orderBy: orderBy });
+    }
+    if (isKeyword(first, 'UPDATE')){
+      next();
+      var table = next().value;
+      expectKeyword('SET');
+      var assigns = [];
+      while (true){
+        var colTok2 = next();
+        expectOpEquals();
+        var valTok = next();
+        assigns.push({ col: colTok2.value, value: valTok.value });
+        if (peek() && peek().type === 'PUNCT' && peek().value === ','){ next(); continue; }
+        break;
+      }
+      var uwhere = null;
+      if (isKeyword(peek(), 'WHERE')){ next(); uwhere = parseCondition(); }
+      return finish({ type: 'update', table: table, assigns: assigns, where: uwhere });
+    }
+    if (isKeyword(first, 'INSERT')){
+      next(); expectKeyword('INTO');
+      var itable = next().value;
+      var cols = null;
+      if (peek() && peek().type === 'PUNCT' && peek().value === '('){
+        next(); cols = [];
+        while (true){
+          cols.push(next().value);
+          if (peek() && peek().type === 'PUNCT' && peek().value === ','){ next(); continue; }
+          break;
+        }
+        expectPunct(')');
+      }
+      expectKeyword('VALUES');
+      expectPunct('(');
+      var vals = [];
+      while (true){
+        vals.push(next().value);
+        if (peek() && peek().type === 'PUNCT' && peek().value === ','){ next(); continue; }
+        break;
+      }
+      expectPunct(')');
+      return finish({ type: 'insert', table: itable, cols: cols, values: vals });
+    }
+    throw new Error('Nieznane polecenie - oczekiwano SELECT, UPDATE lub INSERT.');
+  }
+
+  /* =========================================================
+     WYKONAWCA ZAPYTAN
+     ========================================================= */
+  function computeBareKeySet(tables){
+    var counts = {};
+    tables.forEach(function(t){
+      var schema = tableSchema(t) || [];
+      schema.forEach(function(col){ counts[col] = (counts[col] || 0) + 1; });
+    });
+    var bareKeySet = {};
+    for (var col in counts){ if (counts[col] === 1) bareKeySet[col] = true; }
+    return bareKeySet;
+  }
+  function buildMergedRow(tableName, rawRow, bareKeySet){
+    var merged = {};
+    var lname = tableName.toLowerCase();
+    for (var key in rawRow){
+      merged[lname + '.' + key] = rawRow[key];
+      if (bareKeySet[key]) merged[key] = rawRow[key];
+    }
+    return merged;
+  }
+  function resolveColumn(ref, row){
+    if (row.hasOwnProperty(ref)) return row[ref];
+    var lref = ref.toLowerCase();
+    if (row.hasOwnProperty(lref)) return row[lref];
+    return undefined;
+  }
+  function compareNumbers(a, b){ return a < b ? -1 : a > b ? 1 : 0; }
+  function compareStrings(a, b){ return a < b ? -1 : a > b ? 1 : 0; }
+  function evalTerm(term, row){
+    var leftVal = resolveColumn(term.left, row);
+    var rightVal = term.right;
+    var cmp;
+    if (!term.rightIsString && typeof rightVal === 'number' && leftVal !== undefined && !isNaN(Number(leftVal))){
+      cmp = compareNumbers(Number(leftVal), rightVal);
+    } else {
+      cmp = compareStrings(String(leftVal), String(rightVal));
+    }
+    switch (term.op){
+      case '=': return cmp === 0;
+      case '<>': case '!=': return cmp !== 0;
+      case '>': return cmp > 0;
+      case '<': return cmp < 0;
+      case '>=': return cmp >= 0;
+      case '<=': return cmp <= 0;
+    }
+    return false;
+  }
+  function evalConditionChain(chain, row){
+    var result = evalTerm(chain.terms[0], row);
+    for (var i = 0; i < chain.joiners.length; i++){
+      var rhs = evalTerm(chain.terms[i + 1], row);
+      result = chain.joiners[i] === 'AND' ? (result && rhs) : (result || rhs);
+    }
+    return result;
+  }
+  function computeAggregate(agg, ref, rowsList){
+    if (agg === 'COUNT'){
+      if (ref === '*') return rowsList.length;
+      return rowsList.filter(function(r){ var v = resolveColumn(ref, r); return v !== undefined && v !== null; }).length;
+    }
+    var values = rowsList.map(function(r){ return Number(resolveColumn(ref, r)); }).filter(function(v){ return !isNaN(v); });
+    if (agg === 'SUM') return values.reduce(function(a, b){ return a + b; }, 0);
+    if (agg === 'AVG') return values.length ? values.reduce(function(a, b){ return a + b; }, 0) / values.length : 0;
+    if (agg === 'MIN') return values.length ? Math.min.apply(null, values) : null;
+    if (agg === 'MAX') return values.length ? Math.max.apply(null, values) : null;
+    return null;
+  }
+
+  function executeSelect(ast){
+    var participatingTables = [ast.from].concat(ast.joins.map(function(j){ return j.table; }));
+    var bareKeySet = computeBareKeySet(participatingTables);
+    var rows = tableData(ast.from).map(function(r){ return buildMergedRow(ast.from, r, bareKeySet); });
+
+    ast.joins.forEach(function(join){
+      var newRows = [];
+      rows.forEach(function(leftRow){
+        tableData(join.table).forEach(function(rawRight){
+          var rightMerged = buildMergedRow(join.table, rawRight, bareKeySet);
+          var combined = {};
+          for (var k in leftRow) combined[k] = leftRow[k];
+          for (var k2 in rightMerged) combined[k2] = rightMerged[k2];
+          var lv = resolveColumn(join.left, combined);
+          var rv = resolveColumn(join.right, combined);
+          if (lv !== undefined && rv !== undefined && String(lv) === String(rv)) newRows.push(combined);
+        });
+      });
+      rows = newRows;
+    });
+
+    if (ast.where) rows = rows.filter(function(r){ return evalConditionChain(ast.where, r); });
+
+    var hasAgg = ast.columns.some(function(c){ return !!c.agg; });
+    var resultPairs;
+
+    if (ast.groupBy){
+      var groups = {}, order = [];
+      rows.forEach(function(r){
+        var key = String(resolveColumn(ast.groupBy, r));
+        if (!groups[key]){ groups[key] = []; order.push(key); }
+        groups[key].push(r);
+      });
+      resultPairs = order.map(function(key){
+        var grp = groups[key];
+        var out = ast.columns.map(function(c){ return c.agg ? computeAggregate(c.agg, c.ref, grp) : resolveColumn(c.ref, grp[0]); });
+        return { out: out, sortSource: grp[0] };
+      });
+    } else if (hasAgg){
+      var out2 = ast.columns.map(function(c){ return c.agg ? computeAggregate(c.agg, c.ref, rows) : resolveColumn(c.ref, rows[0] || {}); });
+      resultPairs = [{ out: out2, sortSource: rows[0] || {} }];
+    } else if (ast.columns.length === 1 && ast.columns[0].ref === '*'){
+      var bareKeys = Object.keys(bareKeySet);
+      resultPairs = rows.map(function(r){ return { out: bareKeys.map(function(k){ return r[k]; }), sortSource: r }; });
+    } else {
+      resultPairs = rows.map(function(r){
+        return { out: ast.columns.map(function(c){ return resolveColumn(c.ref, r); }), sortSource: r };
+      });
+    }
+
+    if (ast.orderBy){
+      var dir = ast.orderBy.dir === 'DESC' ? -1 : 1;
+      resultPairs.sort(function(a, b){
+        var av = resolveColumn(ast.orderBy.col, a.sortSource);
+        var bv = resolveColumn(ast.orderBy.col, b.sortSource);
+        var cmp;
+        if (typeof av === 'number' && typeof bv === 'number') cmp = av < bv ? -1 : av > bv ? 1 : 0;
+        else cmp = String(av) < String(bv) ? -1 : String(av) > String(bv) ? 1 : 0;
+        return cmp * dir;
+      });
+    }
+    return resultPairs.map(function(p){ return p.out; });
+  }
+
+  function cloneTable(name){
+    return tableData(name).map(function(r){ var c = {}; for (var k in r) c[k] = r[k]; return c; });
+  }
+  function executeUpdate(ast){
+    var cloned = cloneTable(ast.table);
+    var bareKeySet = computeBareKeySet([ast.table]);
+    cloned.forEach(function(row){
+      var merged = buildMergedRow(ast.table, row, bareKeySet);
+      var matches = !ast.where || evalConditionChain(ast.where, merged);
+      if (matches){
+        ast.assigns.forEach(function(a){ row[a.col.toLowerCase()] = a.value; });
+      }
+    });
+    return cloned;
+  }
+  function executeInsert(ast){
+    var cloned = cloneTable(ast.table);
+    var schema = tableSchema(ast.table);
+    var colNames = (ast.cols || schema).map(function(c){ return c.toLowerCase(); });
+    if (colNames.length !== ast.values.length) throw new Error('Liczba kolumn i wartości w INSERT się nie zgadza.');
+    var newRow = {};
+    colNames.forEach(function(c, i){ newRow[c] = ast.values[i]; });
+    schema.forEach(function(c){ if (!(c in newRow)) newRow[c] = null; });
+    cloned.push(newRow);
+    return cloned;
+  }
+
+  /* =========================================================
+     PORÓWNYWANIE WYNIKÓW (ocenianie)
+     ========================================================= */
+  function normalizeCell(v){
+    if (typeof v === 'number') return v;
+    if (v === null || v === undefined) return null;
+    var num = Number(v);
+    if (!isNaN(num) && String(v).trim() !== '') return num;
+    return String(v);
+  }
+  function cellsEqual(a, b){
+    var na = normalizeCell(a), nb = normalizeCell(b);
+    if (typeof na === 'number' && typeof nb === 'number') return Math.abs(na - nb) < 0.01;
+    return String(na) === String(nb);
+  }
+  function rowsEqual(r1, r2){
+    if (r1.length !== r2.length) return null;
+    for (var i = 0; i < r1.length; i++) if (!cellsEqual(r1[i], r2[i])) return false;
+    return true;
+  }
+  function compareSelectResults(studentRows, canonicalRows, ordered){
+    if (!studentRows.length && !canonicalRows.length) return { ok: true };
+    if (studentRows.length && canonicalRows.length && studentRows[0].length !== canonicalRows[0].length){
+      return { ok: false, reason: 'Liczba zwracanych kolumn (' + studentRows[0].length + ') nie zgadza się z oczekiwaną (' + canonicalRows[0].length + ').' };
+    }
+    if (studentRows.length !== canonicalRows.length){
+      return { ok: false, reason: 'Liczba wierszy wyniku (' + studentRows.length + ') nie zgadza się z oczekiwaną (' + canonicalRows.length + ').' };
+    }
+    if (ordered){
+      for (var i = 0; i < studentRows.length; i++){
+        if (rowsEqual(studentRows[i], canonicalRows[i]) !== true) return { ok: false, reason: 'Wiersz ' + (i + 1) + ' wyniku różni się od oczekiwanego (sprawdź sortowanie i wartości).' };
+      }
+      return { ok: true };
+    }
+    var used = canonicalRows.map(function(){ return false; });
+    for (var si = 0; si < studentRows.length; si++){
+      var found = false;
+      for (var ci = 0; ci < canonicalRows.length; ci++){
+        if (used[ci]) continue;
+        if (rowsEqual(studentRows[si], canonicalRows[ci]) === true){ used[ci] = true; found = true; break; }
+      }
+      if (!found) return { ok: false, reason: 'Wiersz wyniku nie pasuje do żadnego oczekiwanego wiersza - sprawdź wartości.' };
+    }
+    return { ok: true };
+  }
+  function compareTables(studentTable, canonicalTable){
+    if (studentTable.length !== canonicalTable.length) return { ok: false, reason: 'Liczba wierszy w tabeli (' + studentTable.length + ') różni się od oczekiwanej (' + canonicalTable.length + ').' };
+    function rowKey(row){
+      return Object.keys(row).sort().map(function(k){ return k + '=' + normalizeCell(row[k]); }).join('|');
+    }
+    var sKeys = studentTable.map(rowKey).sort();
+    var cKeys = canonicalTable.map(rowKey).sort();
+    for (var i = 0; i < sKeys.length; i++){
+      if (sKeys[i] !== cKeys[i]) return { ok: false, reason: 'Zawartość tabeli po wykonaniu zapytania różni się od oczekiwanej.' };
+    }
+    return { ok: true };
+  }
+
+  function gradeQuery(studentSql, task){
+    var tokens, ast;
+    try { tokens = tokenize(studentSql); ast = parseStatement(tokens); }
+    catch (e){ return { ok: false, reason: 'Błąd składniowy: ' + e.message, resultRows: null }; }
+
+    if (ast.type !== task.expectedType){
+      return { ok: false, reason: 'Oczekiwano polecenia typu ' + task.expectedType.toUpperCase() + ', a otrzymano ' + ast.type.toUpperCase() + '.', resultRows: null };
+    }
+    try {
+      var canonicalAst = parseStatement(tokenize(task.canonical));
+      if (ast.type === 'select'){
+        var sRes = executeSelect(ast);
+        var cRes = executeSelect(canonicalAst);
+        var verdict = compareSelectResults(sRes, cRes, task.ordered);
+        verdict.resultRows = sRes;
+        verdict.resultType = 'rows';
+        return verdict;
+      }
+      if (ast.type === 'update'){
+        var sTab = executeUpdate(ast);
+        var cTab = executeUpdate(canonicalAst);
+        var v2 = compareTables(sTab, cTab);
+        v2.resultRows = sTab;
+        v2.resultType = 'table';
+        return v2;
+      }
+      var sTab2 = executeInsert(ast);
+      var cTab2 = executeInsert(canonicalAst);
+      var v3 = compareTables(sTab2, cTab2);
+      v3.resultRows = sTab2;
+      v3.resultType = 'table';
+      return v3;
+    } catch (e){
+      return { ok: false, reason: 'Błąd wykonania zapytania: ' + e.message, resultRows: null };
+    }
+  }
+
+  /* =========================================================
+     DEFINICJE ZADAN
+     ========================================================= */
+  var TASKS = [
+    { id: 1, expectedType: 'select', ordered: false,
+      title: 'Zadanie 1 - SELECT + WHERE',
+      desc: 'Wyświetl imię i nazwisko wszystkich uczniów z klasy "3TI".',
+      canonical: "SELECT imie, nazwisko FROM uczniowie WHERE klasa = '3TI'",
+      hints: [
+        'Potrzebujesz klauzuli WHERE porównującej kolumnę klasa z tekstem.',
+        "Tekst w SQL zapisujemy w apostrofach, np. '3TI'.",
+        "Pełne rozwiązanie: SELECT imie, nazwisko FROM uczniowie WHERE klasa = '3TI';"
+      ] },
+    { id: 2, expectedType: 'select', ordered: true,
+      title: 'Zadanie 2 - ORDER BY',
+      desc: 'Wyświetl nazwę i cenę sprzętu, posortowane według ceny malejąco.',
+      canonical: 'SELECT nazwa, cena FROM sprzet ORDER BY cena DESC',
+      hints: [
+        'Użyj ORDER BY, aby posortować wynik.',
+        'Sortowanie malejące to słowo kluczowe DESC.',
+        'Pełne rozwiązanie: SELECT nazwa, cena FROM sprzet ORDER BY cena DESC;'
+      ] },
+    { id: 3, expectedType: 'select', ordered: false,
+      title: 'Zadanie 3 - funkcja agregująca COUNT',
+      desc: 'Policz, ilu uczniów jest w klasie "3TI".',
+      canonical: "SELECT COUNT(*) FROM uczniowie WHERE klasa = '3TI'",
+      hints: [
+        'Do zliczania wierszy służy funkcja agregująca COUNT.',
+        'COUNT(*) liczy wszystkie wiersze spełniające warunek WHERE.',
+        "Pełne rozwiązanie: SELECT COUNT(*) FROM uczniowie WHERE klasa = '3TI';"
+      ] },
+    { id: 4, expectedType: 'select', ordered: false,
+      title: 'Zadanie 4 - GROUP BY + AVG',
+      desc: 'Wyznacz średnią wartość kolumny srednia_ocen w każdej klasie (pogrupuj według klasy).',
+      canonical: 'SELECT klasa, AVG(srednia_ocen) FROM uczniowie GROUP BY klasa',
+      hints: [
+        'Potrzebujesz GROUP BY, aby pogrupować wiersze według klasy.',
+        'Funkcja agregująca do liczenia średniej to AVG.',
+        'Pełne rozwiązanie: SELECT klasa, AVG(srednia_ocen) FROM uczniowie GROUP BY klasa;'
+      ] },
+    { id: 5, expectedType: 'select', ordered: false,
+      title: 'Zadanie 5 - JOIN (trzy tabele)',
+      desc: 'Wyświetl imię i nazwisko ucznia wraz z nazwą zamówionego przez niego sprzętu (połącz tabele uczniowie, zamowienia i sprzet).',
+      canonical: 'SELECT imie, nazwisko, nazwa FROM uczniowie JOIN zamowienia ON uczniowie.id = zamowienia.id_ucznia JOIN sprzet ON zamowienia.id_sprzetu = sprzet.id',
+      hints: [
+        'Potrzebujesz dwóch złączeń JOIN - najpierw uczniowie z zamowienia, potem wynik z sprzet.',
+        'Warunki ON łączą klucz główny z kluczem obcym, np. uczniowie.id = zamowienia.id_ucznia.',
+        'Pełne rozwiązanie: SELECT imie, nazwisko, nazwa FROM uczniowie JOIN zamowienia ON uczniowie.id = zamowienia.id_ucznia JOIN sprzet ON zamowienia.id_sprzetu = sprzet.id;'
+      ] },
+    { id: 6, expectedType: 'update', ordered: false,
+      title: 'Zadanie 6 - UPDATE',
+      desc: 'Zaktualizuj cenę sprzętu o nazwie "Router MikroTik" na 399.00.',
+      canonical: "UPDATE sprzet SET cena = 399.00 WHERE nazwa = 'Router MikroTik'",
+      hints: [
+        'Do modyfikacji istniejących danych służy UPDATE ... SET ... WHERE.',
+        'Nie zapomnij o WHERE - bez niego zaktualizujesz WSZYSTKIE wiersze!',
+        "Pełne rozwiązanie: UPDATE sprzet SET cena = 399.00 WHERE nazwa = 'Router MikroTik';"
+      ] },
+    { id: 7, expectedType: 'insert', ordered: false,
+      title: 'Zadanie 7 - INSERT',
+      desc: 'Dodaj nowego ucznia: Kamil Zielinski, klasa "1TI", średnia ocen 4.0 (kolejne wolne id to 6).',
+      canonical: "INSERT INTO uczniowie (id, imie, nazwisko, klasa, srednia_ocen) VALUES (6, 'Kamil', 'Zielinski', '1TI', 4.0)",
+      hints: [
+        'Użyj INSERT INTO nazwa_tabeli (kolumny) VALUES (wartości).',
+        'Kolejność wartości musi odpowiadać kolejności podanych kolumn.',
+        "Pełne rozwiązanie: INSERT INTO uczniowie (id, imie, nazwisko, klasa, srednia_ocen) VALUES (6, 'Kamil', 'Zielinski', '1TI', 4.0);"
+      ] },
+    { id: 8, expectedType: 'select', ordered: false,
+      title: 'Zadanie 8 - GROUP BY + SUM',
+      desc: 'Wyświetl łączną liczbę sztuk zamówionego sprzętu dla każdego ucznia (zsumuj kolumnę ilosc z tabeli zamowienia, pogrupuj po uczniu).',
+      canonical: 'SELECT id_ucznia, SUM(ilosc) FROM zamowienia GROUP BY id_ucznia',
+      hints: [
+        'Potrzebujesz funkcji SUM do zsumowania ilości.',
+        'Grupowanie odbywa się po kolumnie id_ucznia.',
+        'Pełne rozwiązanie: SELECT id_ucznia, SUM(ilosc) FROM zamowienia GROUP BY id_ucznia;'
+      ] }
+  ];
+
+  var currentTask = TASKS[0];
+  var hintIndex = 0;
+
+  function renderDbPreview(){
+    var box = byId('netsec-sql-dbpreview');
+    box.innerHTML = '';
+    ['uczniowie', 'sprzet', 'zamowienia'].forEach(function(tname){
+      var card = document.createElement('div'); card.className = 'netsec-sql-card';
+      var h = document.createElement('div'); h.style.fontWeight = '700'; h.style.fontSize = '.85rem'; h.textContent = tname;
+      card.appendChild(h);
+      var wrap = document.createElement('div'); wrap.className = 'netsec-sql-tablewrap';
+      var table = document.createElement('table'); table.className = 'netsec-sql-table';
+      var thead = document.createElement('tr');
+      DB_SCHEMA[tname].forEach(function(col){ var th = document.createElement('th'); th.textContent = col; thead.appendChild(th); });
+      table.appendChild(thead);
+      DB_DATA[tname].forEach(function(row){
+        var tr = document.createElement('tr');
+        DB_SCHEMA[tname].forEach(function(col){ var td = document.createElement('td'); td.textContent = row[col]; tr.appendChild(td); });
+        table.appendChild(tr);
+      });
+      wrap.appendChild(table);
+      card.appendChild(wrap);
+      box.appendChild(card);
+    });
+  }
+
+  function renderTaskGrid(){
+    var grid = byId('netsec-sql-taskgrid');
+    grid.innerHTML = '';
+    TASKS.forEach(function(t){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'netsec-sql-taskbtn';
+      b.setAttribute('aria-pressed', t.id === currentTask.id ? 'true' : 'false');
+      b.textContent = t.id;
+      b.title = t.title;
+      b.addEventListener('click', function(){ selectTask(t); });
+      grid.appendChild(b);
+    });
+  }
+
+  function selectTask(t){
+    currentTask = t;
+    hintIndex = 0;
+    byId('netsec-sql-taskdesc').textContent = t.title + ': ' + t.desc;
+    byId('netsec-sql-query').value = '';
+    byId('netsec-sql-verdict').className = 'netsec-sql-verdict';
+    byId('netsec-sql-hintbox').style.display = 'none';
+    byId('netsec-sql-resultbox').innerHTML = '';
+    document.querySelectorAll('.netsec-sql-taskbtn').forEach(function(b){
+      b.setAttribute('aria-pressed', b.textContent == t.id ? 'true' : 'false');
+    });
+  }
+
+  byId('netsec-sql-randtask').addEventListener('click', function(){
+    var idx = Math.floor(Math.random() * TASKS.length);
+    selectTask(TASKS[idx]);
+  });
+
+  byId('netsec-sql-hintbtn').addEventListener('click', function(){
+    var box = byId('netsec-sql-hintbox');
+    if (hintIndex >= currentTask.hints.length) hintIndex = 0;
+    box.textContent = 'Podpowiedź ' + (hintIndex + 1) + '/' + currentTask.hints.length + ': ' + currentTask.hints[hintIndex];
+    box.style.display = 'block';
+    hintIndex++;
+  });
+
+  function renderResultRows(rows, rowLabel){
+    var box = byId('netsec-sql-resultbox');
+    box.innerHTML = '';
+    if (!rows || !rows.length){
+      var p = document.createElement('p'); p.style.color = '#8b949e'; p.style.fontSize = '.85rem';
+      p.textContent = 'Brak wierszy wyniku.';
+      box.appendChild(p);
+      return;
+    }
+    var wrap = document.createElement('div'); wrap.className = 'netsec-sql-tablewrap';
+    var table = document.createElement('table'); table.className = 'netsec-sql-table';
+    if (rowLabel === 'table'){
+      var cols = Object.keys(rows[0]);
+      var thead = document.createElement('tr');
+      cols.forEach(function(c){ var th = document.createElement('th'); th.textContent = c; thead.appendChild(th); });
+      table.appendChild(thead);
+      rows.forEach(function(r){
+        var tr = document.createElement('tr');
+        cols.forEach(function(c){ var td = document.createElement('td'); td.textContent = r[c]; tr.appendChild(td); });
+        table.appendChild(tr);
+      });
+    } else {
+      rows.forEach(function(r){
+        var tr = document.createElement('tr');
+        r.forEach(function(v){ var td = document.createElement('td'); td.textContent = (v === null || v === undefined) ? '' : v; tr.appendChild(td); });
+        table.appendChild(tr);
+      });
+    }
+    wrap.appendChild(table);
+    box.appendChild(wrap);
+  }
+
+  byId('netsec-sql-check').addEventListener('click', function(){
+    var sql = byId('netsec-sql-query').value.trim();
+    var verdictEl = byId('netsec-sql-verdict');
+    if (!sql){
+      verdictEl.className = 'netsec-sql-verdict netsec-sql-show netsec-sql-bad';
+      verdictEl.textContent = 'Wpisz zapytanie SQL przed sprawdzeniem.';
+      return;
+    }
+    var result = gradeQuery(sql, currentTask);
+    verdictEl.className = 'netsec-sql-verdict netsec-sql-show ' + (result.ok ? 'netsec-sql-ok' : 'netsec-sql-bad');
+    verdictEl.textContent = result.ok ? 'Poprawnie! Zapytanie zwraca oczekiwany wynik.' : ('Jeszcze nie tak: ' + result.reason);
+    if (result.resultRows) renderResultRows(result.resultRows, result.resultType);
+    else byId('netsec-sql-resultbox').innerHTML = '';
+  });
+
+  /* =========================================================
+     ZAKLADKI
+     ========================================================= */
+  byId('netsec-sql-tab-exam').addEventListener('click', function(){
+    byId('netsec-sql-tab-exam').setAttribute('aria-selected', 'true');
+    byId('netsec-sql-tab-inj').setAttribute('aria-selected', 'false');
+    byId('netsec-sql-p-exam').hidden = false;
+    byId('netsec-sql-p-inj').hidden = true;
+  });
+  byId('netsec-sql-tab-inj').addEventListener('click', function(){
+    byId('netsec-sql-tab-exam').setAttribute('aria-selected', 'false');
+    byId('netsec-sql-tab-inj').setAttribute('aria-selected', 'true');
+    byId('netsec-sql-p-exam').hidden = true;
+    byId('netsec-sql-p-inj').hidden = false;
+  });
+
+  /* =========================================================
+     LABORATORIUM SQL INJECTION (symulacja, dane fikcyjne)
+     ========================================================= */
+  var LOGIN_USERS = [
+    { username: 'admin', password: 'admin123' },
+    { username: 'jkowalski', password: 'haslo1' }
+  ];
+  var TAUTOLOGY_PATTERNS = ["' or '1'='1", "' or 1=1", "'or'1'='1", "1'='1"];
+
+  function containsTautology(text){
+    var lower = text.toLowerCase();
+    return TAUTOLOGY_PATTERNS.some(function(p){ return lower.indexOf(p) !== -1; });
+  }
+  function currentMode(){
+    return document.querySelector('input[name="netsec-sql-mode"]:checked').value;
+  }
+
+  document.querySelectorAll('[data-payload]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var card = btn.closest('.netsec-sql-card');
+      var targetInput = card.querySelector('#netsec-sql-login-pass') || card.querySelector('#netsec-sql-search-input');
+      if (card.querySelector('#netsec-sql-login-btn')){
+        byId('netsec-sql-login-pass').value = btn.getAttribute('data-payload');
+      } else {
+        byId('netsec-sql-search-input').value = btn.getAttribute('data-payload');
+      }
+    });
+  });
+
+  byId('netsec-sql-login-clear').addEventListener('click', function(){
+    byId('netsec-sql-login-user').value = '';
+    byId('netsec-sql-login-pass').value = '';
+    byId('netsec-sql-login-verdict').className = 'netsec-sql-verdict';
+    byId('netsec-sql-login-query').textContent = '';
+  });
+
+  byId('netsec-sql-login-btn').addEventListener('click', function(){
+    var user = byId('netsec-sql-login-user').value;
+    var pass = byId('netsec-sql-login-pass').value;
+    var mode = currentMode();
+    var verdictEl = byId('netsec-sql-login-verdict');
+    var queryEl = byId('netsec-sql-login-query');
+
+    if (mode === 'vuln'){
+      queryEl.textContent = "SELECT * FROM users WHERE username = '" + user + "' AND password = '" + pass + "';";
+      if (containsTautology(user + ' ' + pass)){
+        verdictEl.className = 'netsec-sql-verdict netsec-sql-show netsec-sql-bad';
+        verdictEl.textContent = 'ATAK UDANY: wykryto klasyczny wzorzec tautologii (OR 1=1). Warunek WHERE stał się zawsze prawdziwy, więc zwrócono pierwszy rekord z tabeli - zalogowano jako "admin" bez znajomości hasła!';
+      } else {
+        var found = LOGIN_USERS.some(function(u){ return u.username === user && u.password === pass; });
+        verdictEl.className = 'netsec-sql-verdict netsec-sql-show ' + (found ? 'netsec-sql-ok' : 'netsec-sql-bad');
+        verdictEl.textContent = found ? ('Zalogowano poprawnie jako: ' + user) : 'Nieprawidłowy login lub hasło.';
+      }
+    } else {
+      queryEl.textContent = '// PHP + PDO (Prepared Statements)\n' +
+        '$stmt = $pdo->prepare("SELECT * FROM users WHERE username = :u AND password = :p");\n' +
+        '$stmt->execute([\'u\' => $username, \'p\' => $password]);\n' +
+        '// Dane zwiazane jako parametry (nigdy nie wklejane do tresci zapytania):\n' +
+        '// username = "' + user + '"\n' +
+        '// password = "' + pass + '"';
+      var found2 = LOGIN_USERS.some(function(u){ return u.username === user && u.password === pass; });
+      verdictEl.className = 'netsec-sql-verdict netsec-sql-show ' + (found2 ? 'netsec-sql-ok' : 'netsec-sql-bad');
+      verdictEl.textContent = found2 ? ('Zalogowano poprawnie jako: ' + user) : 'Nieprawidłowy login lub hasło. (Payload potraktowany jako zwykły tekst - żaden użytkownik nie nazywa się dosłownie w ten sposób, więc atak jest nieskuteczny.)';
+    }
+  });
+
+  byId('netsec-sql-search-btn').addEventListener('click', function(){
+    var q = byId('netsec-sql-search-input').value;
+    var mode = currentMode();
+    var queryEl = byId('netsec-sql-search-query');
+    var resBox = byId('netsec-sql-search-results');
+    queryEl.textContent = mode === 'vuln'
+      ? "SELECT * FROM sprzet WHERE nazwa LIKE '%" + q + "%';"
+      : '// PHP + PDO (Prepared Statements)\n$stmt = $pdo->prepare("SELECT * FROM sprzet WHERE nazwa LIKE :q");\n$stmt->execute([\'q\' => \'%\' . $q . \'%\']);';
+
+    var rows;
+    if (mode === 'vuln' && containsTautology(q)){
+      rows = DB_DATA.sprzet;
+      resBox.innerHTML = '<p style="color:#ffb3ae;font-size:.84rem;margin:8px 0 0"><b>WYCIEK DANYCH:</b> warunek LIKE stał się zawsze prawdziwy - zwrócono całą tabelę sprzet, łącznie z danymi, które nie powinny być widoczne z poziomu wyszukiwarki.</p>';
+    } else {
+      var needle = q.toLowerCase();
+      rows = DB_DATA.sprzet.filter(function(r){ return r.nazwa.toLowerCase().indexOf(needle) !== -1; });
+      resBox.innerHTML = rows.length ? '' : '<p style="color:#8b949e;font-size:.84rem;margin:8px 0 0">Brak wyników.</p>';
+    }
+    if (rows.length){
+      var wrap = document.createElement('div'); wrap.className = 'netsec-sql-tablewrap'; wrap.style.marginTop = '8px';
+      var table = document.createElement('table'); table.className = 'netsec-sql-table';
+      var thead = document.createElement('tr');
+      DB_SCHEMA.sprzet.forEach(function(c){ var th = document.createElement('th'); th.textContent = c; thead.appendChild(th); });
+      table.appendChild(thead);
+      rows.forEach(function(r){
+        var tr = document.createElement('tr');
+        DB_SCHEMA.sprzet.forEach(function(c){ var td = document.createElement('td'); td.textContent = r[c]; tr.appendChild(td); });
+        table.appendChild(tr);
+      });
+      wrap.appendChild(table);
+      resBox.appendChild(wrap);
+    }
+  });
+
+  /* --- stan poczatkowy --- */
+  renderDbPreview();
+  renderTaskGrid();
+  selectTask(TASKS[0]);
+})();
+</script>
